@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>تذكير الجمعة | سورة الكهف والصلاة على النبي</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Default = Brown theme */
+    --bg:   #1a130d;   /* page background */
+    --bg2:  #120d08;   /* gradient start */
+    --card: #22150f;   /* cards */
+    --accent:   #d6a15d; /* primary accent */
+    --accent-2: #b97a3d; /* secondary accent */
+    --text:  #f7efe7; /* main text */
+    --muted: #d6c8bc; /* muted text */
+    --g1: rgba(214,161,93,0.16);
+    --g2: rgba(185,122,61,0.14);
+    --g3: rgba(226,140,69,0.12);
+  }
+  body { font-family: "Cairo", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji"; }
+  .glow { animation: glow 6s ease-in-out infinite; }
+  @keyframes glow { 0%,100%{ box-shadow:none } 50%{ box-shadow:0 0 40px rgba(214,161,93,.18), 0 0 30px rgba(185,122,61,.18)} }
+  .grad {
+    background:
+      radial-gradient(1200px 600px at 80% -10%, var(--g1), transparent 60%),
+      radial-gradient(900px 500px at 10% 110%, var(--g2), transparent 55%),
+      radial-gradient(600px 400px at 90% 60%, var(--g3), transparent 50%),
+      linear-gradient(180deg, var(--bg2) 0%, var(--bg) 100%);
+  }
+  .chip { backdrop-filter: blur(8px); }
+  .btn { transition: transform .12s ease, box-shadow .2s ease, background-color .2s ease; }
+  .btn:active { transform: translateY(1px) scale(0.99); }
+  .time-seg { min-width: 70px; }
+  @media (max-width: 420px){ .time-seg { min-width: 60px; } }
+
+  /* Themeable helpers */
+  .bg-accent    { background-color: var(--accent); }
+  .bg-accent-90 { background-color: color-mix(in srgb, var(--accent) 90%, transparent); }
+  .bg-ghost     { background-color: rgba(255,255,255,0.06); }
+  .bd-ghost     { border: 1px solid rgba(255,255,255,0.10); }
+  .txt-accent   { color: var(--accent); }
+  .txt-accent2  { color: var(--accent-2); }
+</style>
+</head>
+<body class="min-h-screen grad text-[color:var(--text)] selection:bg-[color:var(--accent)] selection:text-[color:var(--bg)]">
+
+  <main class="max-w-5xl mx-auto px-4 py-10 md:py-14">
+    <!-- Centered Logo -->
+    <div class="w-full flex items-center justify-center mb-6 md:mb-8">
+      <img src="https://l.top4top.io/p_3549zmv4a1.png" alt="شعار" loading="lazy"
+           class="h-16 md:h-20 object-contain select-none" draggable="false">
+    </div>
+
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-8">
+      <div class="space-y-2">
+        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">
+          تذكير الجمعة
+        </h1>
+        <p class="text-[color:var(--muted)]">
+          ذكّر نفسك بقراءة سورة الكهف والإكثار من الصلاة على النبي ﷺ كل يوم جمعة.
+        </p>
+      </div>
+
+      <!-- Local time and timezone -->
+      <div class="chip bg-ghost bd-ghost rounded-2xl px-5 py-3 flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full"
+              style="background-color: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);">
+          🕒
+        </span>
+        <div class="leading-tight">
+          <div id="nowTime" class="font-semibold text-lg">--:--</div>
+          <div id="tzName" class="text-xs text-[color:var(--muted)] truncate max-w-[40ch]">المنطقة الزمنية</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Next Friday Countdown -->
+    <section class="grid md:grid-cols-2 gap-6 md:gap-8 mb-10">
+      <div class="glow bg-[color:var(--card)]/70 border border-white/10 rounded-3xl p-6 md:p-7">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl inline-flex items-center justify-center"
+                  style="background-color: color-mix(in srgb, var(--accent-2) 18%, transparent); color: var(--accent-2);">📖</span>
+            <div>
+              <h2 class="font-bold text-xl">سورة الكهف</h2>
+              <p class="text-sm text-[color:var(--muted)]">موصى بها يوم الجمعة</p>
+            </div>
+          </div>
+          <span id="kahfStatus" class="text-xs px-3 py-1 rounded-full bg-ghost bd-ghost">قيد الانتظار</span>
+        </div>
+
+        <div class="mt-5">
+          <p class="text-sm text-[color:var(--muted)] mb-3">الوقت المتبقي حتى الجمعة القادمة:</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="time-seg bg-ghost bd-ghost rounded-2xl px-4 py-3 text-center">
+              <div id="dDays" class="text-2xl font-extrabold">--</div>
+              <div class="text-xs text-[color:var(--muted)]">يوم</div>
+            </div>
+            <div class="time-seg bg-ghost bd-ghost rounded-2xl px-4 py-3 text-center">
+              <div id="dHours" class="text-2xl font-extrabold">--</div>
+              <div class="text-xs text-[color:var(--muted)]">ساعة</div>
+            </div>
+            <div class="time-seg bg-ghost bd-ghost rounded-2xl px-4 py-3 text-center">
+              <div id="dMins" class="text-2xl font-extrabold">--</div>
+              <div class="text-xs text-[color:var(--muted)]">دقيقة</div>
+            </div>
+            <div class="time-seg bg-ghost bd-ghost rounded-2xl px-4 py-3 text-center">
+              <div id="dSecs" class="text-2xl font-extrabold">--</div>
+              <div class="text-xs text-[color:var(--muted)]">ثانية</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button id="markKahf" class="btn px-5 py-2.5 rounded-xl bg-accent hover:brightness-110 text-[#1a130d] font-semibold">
+            تم قراءة سورة الكهف
+          </button>
+          <button id="openKahf" class="btn px-5 py-2.5 rounded-xl bg-ghost bd-ghost text-white font-semibold">
+            فتح نص السورة
+          </button>
+          <button id="openKahfPdf" class="btn px-5 py-2.5 rounded-xl bg-ghost bd-ghost text-white font-semibold">
+            سورة الكهف pdf
+          </button>
+        </div>
+      </div>
+
+      <div class="glow bg-[color:var(--card)]/70 border border-white/10 rounded-3xl p-6 md:p-7">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl inline-flex items-center justify-center"
+                  style="background-color: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);">💖</span>
+            <div>
+              <h2 class="font-bold text-xl">الصلاة على النبي ﷺ</h2>
+              <p class="text-sm text-[color:var(--muted)]">أكثر منها يوم الجمعة</p>
+            </div>
+          </div>
+          <span id="salatStatus" class="text-xs px-3 py-1 rounded-full bg-ghost bd-ghost">قيد الانتظار</span>
+        </div>
+
+        <div class="mt-5">
+          <p class="text-sm text-[color:var(--muted)] mb-3">عدّاد بسيط للمداومة اليوم:</p>
+          <div class="flex items-center gap-4">
+            <button id="minus" class="btn w-10 h-10 rounded-xl bg-ghost bd-ghost text-white text-lg">−</button>
+            <div class="px-5 py-3 rounded-2xl bg-ghost bd-ghost text-3xl font-extrabold min-w-[5.5rem] text-center" id="count">0</div>
+            <button id="plus" class="btn w-10 h-10 rounded-xl bg-accent hover:brightness-110 text-[#1a130d] text-lg">+</button>
+            <button id="reset" class="btn px-4 py-2 rounded-xl bg-ghost bd-ghost text-white text-sm">تصفير</button>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button id="markSalat" class="btn px-5 py-2.5 rounded-xl bg-accent hover:brightness-110 text-[#1a130d] font-semibold">
+            تم الإكثار اليوم
+          </button>
+          <button id="sendSalat" class="btn px-5 py-2.5 rounded-xl bg-ghost bd-ghost text-white font-semibold">
+            الصلاة على النبي ﷺ
+          </button>
+        </div>
+
+        <!-- يظهر هنا نص الصيغة عند الضغط -->
+        <div id="salatPhraseBox" class="mt-3 hidden" aria-hidden="true">
+          <div class="rounded-2xl bg-ghost bd-ghost p-4 text-sm leading-7 text-white/90 flex items-start justify-between gap-3">
+            <span id="salatPhraseText" class="flex-1"></span>
+            <button id="copySalat" class="btn shrink-0 px-3 py-1.5 rounded-xl bg-accent hover:brightness-110 text-[#1a130d] text-xs font-semibold">نسخ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reminders & Settings -->
+    <section class="glow bg-[color:var(--card)]/70 border border-white/10 rounded-3xl p-6 md:p-8">
+      <div class="flex items-center justify-between gap-4 mb-5">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-xl inline-flex items-center justify-center"
+                style="background-color: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);">🔔</span>
+          <h3 class="font-bold text-xl">التنبيهات المتكررة كل جمعة</h3>
+        </div>
+        <span id="notifyState" class="text-xs px-3 py-1 rounded-full bg-ghost bd-ghost">الإشعارات: غير مفعّلة</span>
+      </div>
+
+      <p class="text-[color:var(--muted)] mb-4">
+        يسمح التطبيق بإظهار تنبيهين كل يوم جمعة (محليًا على جهازك): واحد بعد الفجر لقراءة الكهف، وآخر قبل صلاة الجمعة للتذكير بالصلاة على النبي ﷺ.
+      </p>
+
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="rounded-2xl bg-ghost bd-ghost p-4">
+          <label class="block text-sm text-[color:var(--muted)] mb-1">توقيت تذكير سورة الكهف</label>
+          <input id="timeKahf" type="time" class="w-full rounded-xl bg-[#1b1b1b]/50 border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[color:var(--accent)]" />
+          <p class="text-xs text-[color:var(--muted)] mt-2">اقتراح: 06:30 صباحًا</p>
+        </div>
+        <div class="rounded-2xl bg-ghost bd-ghost p-4">
+          <label class="block text-sm text-[color:var(--muted)] mb-1">توقيت تذكير الصلاة على النبي</label>
+          <input id="timeSalat" type="time" class="w-full rounded-xl bg-[#1b1b1b]/50 border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[color:var(--accent-2)]" />
+          <p class="text-xs text-[color:var(--muted)] mt-2">اقتراح: 11:30 صباحًا</p>
+        </div>
+        <div class="rounded-2xl bg-ghost bd-ghost p-4 flex flex-col justify-between">
+          <div>
+            <label class="block text-sm text-[color:var(--muted)] mb-1">تشغيل/إيقاف الإشعارات</label>
+            <button id="toggleNotify" class="btn w-full px-4 py-2 rounded-xl bg-accent hover:brightness-110 text-[#1a130d] font-semibold">
+              تفعيل الإشعارات
+            </button>
+          </div>
+          <p class="text-xs text-[color:var(--muted)] mt-3">ستُفتح نافذة إذن الإشعارات. يجب إبقاء الصفحة مفتوحة أو مثبّتة.</p>
+        </div>
+      </div>
+
+      <!-- Theme Picker -->
+      <div class="mt-5 rounded-2xl bg-ghost bd-ghost p-4">
+        <label class="block text-sm text-[color:var(--muted)] mb-2">لون الواجهة</label>
+        <div class="flex items-center gap-3 flex-wrap">
+          <button class="w-9 h-9 rounded-full border border-white/20" title="بني" data-theme="brown"
+                  style="background: radial-gradient(circle at 30% 30%, #d6a15d 0%, #b97a3d 60%, #1a130d 100%);"></button>
+          <button class="w-9 h-9 rounded-full border border-white/20" title="أزرق" data-theme="blue"
+                  style="background: radial-gradient(circle at 30% 30%, #22d3ee 0%, #a78bfa 55%, #0f172a 100%);"></button>
+          <button class="w-9 h-9 rounded-full border border-white/20" title="أخضر" data-theme="emerald"
+                  style="background: radial-gradient(circle at 30% 30%, #34d399 0%, #10b981 55%, #06261d 100%);"></button>
+          <button class="w-9 h-9 rounded-full border border-white/20" title="بنفسجي" data-theme="violet"
+                  style="background: radial-gradient(circle at 30% 30%, #c084fc 0%, #a78bfa 55%, #110b1c 100%);"></button>
+        </div>
+        <p class="text-xs text-[color:var(--muted)] mt-2">اختاري ما يُناسب ذوقك. سيتم حفظ الاختيار تلقائيًا.</p>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button id="saveTimes" class="btn px-5 py-2.5 rounded-xl bg-accent hover:brightness-110 text-[#1a130d] font-semibold">حفظ الإعدادات</button>
+        <button id="testNotify" class="btn px-5 py-2.5 rounded-xl bg-ghost bd-ghost text-white font-semibold">إشعار تجريبي</button>
+      </div>
+
+      <p class="mt-4 text-xs text-[color:var(--muted)]">
+        ملاحظة: الإشعارات تعمل داخل المتصفح فقط. بسبب قيود الأمان، لا يمكن للتطبيق تشغيل صوت. إن أغلقتِ الصفحة قد لا تظهر الإشعارات في بعض المتصفحات.
+      </p>
+    </section>
+
+    <!-- History -->
+    <section class="mt-8">
+      <h3 class="font-bold text-lg mb-3">سجل الإنجاز</h3>
+      <div id="history" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-10 text-center text-[color:var(--muted)] text-sm">
+      <div class="flex flex-col items-center gap-1">
+        <div>جعلنا الله وإياكم من الذاكرين المتدبرين. 🌙</div>
+        <div class="text-xs bd-ghost bg-ghost rounded-full px-3 py-1 inline-flex items-center gap-1">
+          <span>برمجة:</span>
+          <span class="font-semibold" style="color: var(--accent);">أ/ فاطمة هزازي</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+<script>
+  // Utilities
+  const $ = (s, p=document)=>p.querySelector(s);
+  const $$ = (s, p=document)=>Array.from(p.querySelectorAll(s));
+  const store = {
+    get(k, fallback){ try{ const v=localStorage.getItem(k); return v? JSON.parse(v): fallback; }catch{ return fallback; } },
+    set(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+  };
+
+  // Load + defaults (brown as default theme)
+  const defaults = {
+    timeKahf: "06:30", timeSalat: "11:30", enabled: false, count: 0, history: [], themeName: "brown"
+  };
+  const state = store.get('fridayApp', defaults);
+  if (!state.themeName) { state.themeName = "brown"; }
+
+  // Apply initial UI values
+  $("#timeKahf").value = state.timeKahf || defaults.timeKahf;
+  $("#timeSalat").value = state.timeSalat || defaults.timeSalat;
+  $("#count").textContent = state.count || 0;
+  updateNotifyState();
+
+  // Themes
+  const themes = {
+    brown: {
+      bg:"#1a130d", bg2:"#120d08", card:"#22150f", text:"#f7efe7", muted:"#d6c8bc",
+      accent:"#d6a15d", accent2:"#b97a3d",
+      g1:"rgba(214,161,93,0.16)", g2:"rgba(185,122,61,0.14)", g3:"rgba(226,140,69,0.12)"
+    },
+    blue: {
+      bg:"#0f172a", bg2:"#0b1220", card:"#111827", text:"#e5e7eb", muted:"#94a3b8",
+      accent:"#22d3ee", accent2:"#a78bfa",
+      g1:"rgba(34,211,238,0.15)", g2:"rgba(167,139,250,0.12)", g3:"rgba(52,211,153,0.10)"
+    },
+    emerald: {
+      bg:"#06261d", bg2:"#041c16", card:"#0a2c23", text:"#e9fbf5", muted:"#a6e5d0",
+      accent:"#34d399", accent2:"#10b981",
+      g1:"rgba(52,211,153,0.15)", g2:"rgba(16,185,129,0.12)", g3:"rgba(125,211,252,0.10)"
+    },
+    violet: {
+      bg:"#110b1c", bg2:"#0b0713", card:"#161027", text:"#efe7fb", muted:"#cbbef5",
+      accent:"#c084fc", accent2:"#a78bfa",
+      g1:"rgba(192,132,252,0.17)", g2:"rgba(167,139,250,0.13)", g3:"rgba(244,114,182,0.10)"
+    }
+  };
+
+  function applyTheme(name){
+    const t = themes[name] || themes.brown;
+    const root = document.documentElement;
+    root.style.setProperty('--bg', t.bg);
+    root.style.setProperty('--bg2', t.bg2);
+    root.style.setProperty('--card', t.card);
+    root.style.setProperty('--text', t.text);
+    root.style.setProperty('--muted', t.muted);
+    root.style.setProperty('--accent', t.accent);
+    root.style.setProperty('--accent-2', t.accent2);
+    root.style.setProperty('--g1', t.g1);
+    root.style.setProperty('--g2', t.g2);
+    root.style.setProperty('--g3', t.g3);
+    state.themeName = name;
+    persist();
+    $$('.theme-active').forEach(el=> el.classList.remove('theme-active','ring-2','ring-white/70'));
+    const active = document.querySelector('[data-theme="'+name+'"]');
+    if(active){ active.classList.add('theme-active','ring-2','ring-white/70'); }
+  }
+  $$('[data-theme]').forEach(btn=> btn.addEventListener('click', ()=> applyTheme(btn.dataset.theme)));
+  applyTheme(state.themeName || 'brown');
+
+  // Time & Countdown
+  function getNextFridayAt(hour=0, minute=0){
+    const now = new Date();
+    const target = new Date(now);
+    const delta = (5 - now.getDay() + 7) % 7; // 5 = Fri
+    target.setDate(now.getDate() + delta);
+    target.setHours(hour, minute, 0, 0);
+    if (target <= now) target.setDate(target.getDate() + 7);
+    return target;
+  }
+  function diffParts(target){
+    const now = new Date();
+    let ms = target - now;
+    if(ms < 0) ms = 0;
+    const sec = Math.floor(ms/1000);
+    const days = Math.floor(sec / 86400);
+    const hours = Math.floor((sec % 86400)/3600);
+    const mins = Math.floor((sec % 3600)/60);
+    const secs = sec % 60;
+    return {days, hours, mins, secs};
+  }
+  function tickNow(){
+    const now = new Date();
+    const opts = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+    $("#nowTime").textContent = now.toLocaleTimeString([], opts);
+  }
+
+  // Timezone
+  try { $("#tzName").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "منطقتك الزمنية"; }
+  catch { $("#tzName").textContent = "منطقتك الزمنية"; }
+
+  // Countdown setup (single declaration to avoid crashes)
+  let nextFridayMidnight = getNextFridayAt(0,0);
+  function tickCountdown(){
+    if(new Date() > nextFridayMidnight){ nextFridayMidnight = getNextFridayAt(0,0); }
+    const p = diffParts(nextFridayMidnight);
+    $("#dDays").textContent = p.days;
+    $("#dHours").textContent = String(p.hours).padStart(2,'0');
+    $("#dMins").textContent = String(p.mins).padStart(2,'0');
+    $("#dSecs").textContent = String(p.secs).padStart(2,'0');
+  }
+
+  // Counter actions
+  $("#plus").addEventListener("click", ()=>{ state.count = (state.count||0) + 1; $("#count").textContent = state.count; persist(); });
+  $("#minus").addEventListener("click", ()=>{ state.count = Math.max(0, (state.count||0) - 1); $("#count").textContent = state.count; persist(); });
+  $("#reset").addEventListener("click", ()=>{ state.count = 0; $("#count").textContent = 0; persist(); });
+
+  // History
+  function renderHistory(){
+    const box = $("#history"); box.innerHTML = "";
+    const items = (state.history||[]).slice(-6).reverse();
+    if(items.length===0){
+      const empty = document.createElement("div");
+      empty.className = "col-span-full text-center text-[color:var(--muted)] bg-ghost bd-ghost rounded-2xl p-6";
+      empty.textContent = "لا يوجد سجل بعد. ابدئي من الجمعة القادمة بإذن الله.";
+      box.appendChild(empty); return;
+    }
+    items.forEach((h)=>{
+      const card = document.createElement("div");
+      card.className = "rounded-2xl bg-ghost bd-ghost p-4 space-y-2";
+      const d = new Date(h.date);
+      const title = d.toLocaleDateString([], { weekday:'long', year:'numeric', month:'short', day:'numeric' });
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="font-semibold">${title}</div>
+          <span class="text-xs px-2 py-1 rounded-full ${h.kahf?'bg-accent/20 txt-accent':'bg-ghost text-[color:var(--muted)]'}">سورة الكهف</span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <div class="text-[color:var(--muted)]">عدد الصلوات على النبي ﷺ</div>
+          <div class="font-bold">${h.salatCount||0}</div>
+        </div>
+      `;
+      box.appendChild(card);
+    });
+  }
+
+  // Mark actions
+  $("#markKahf").addEventListener("click", ()=>{
+    const entry = ensureTodayEntry(); entry.kahf = true; persist(); updateStatuses(); toast("تم تسجيل قراءة سورة الكهف. تقبل الله.");
+  });
+  $("#markSalat").addEventListener("click", ()=>{
+    const entry = ensureTodayEntry(); entry.salatCount = state.count||0; persist(); updateStatuses(); toast("تم تسجيل إنجاز اليوم في الصلاة على النبي ﷺ.");
+  });
+
+  // External links
+  $("#openKahf").addEventListener("click", ()=> window.open("https://quran.com/18?reading=true", "_blank", "noopener,noreferrer"));
+  (function(){
+    const pdfBtn = document.getElementById("openKahfPdf");
+    if (pdfBtn){ pdfBtn.addEventListener("click", ()=> window.open("https://drive.google.com/file/d/11xK9VrkmRPHZTAWzR12UX-kpfj9D_waV/view?usp=sharing", "_blank", "noopener,noreferrer")); }
+  })();
+
+  // Show salat phrase reliably
+  const fullSalat = "اللهم صل على محمد وعلى آل محمد، كما صليت على إبراهيم، وعلى آل إبراهيم، إنك حميد مجيد، اللهم بارك على محمد، وعلى آل محمد كما باركت على إبراهيم، وعلى آل إبراهيم إنك حميد مجيد";
+  $("#sendSalat").addEventListener("click", ()=>{
+    $("#salatPhraseText").textContent = fullSalat;
+    const box = $("#salatPhraseBox");
+    box.classList.remove("hidden");
+    box.setAttribute("aria-hidden","false");
+    toast("تم عرض الصيغة الكاملة للصلاة على النبي ﷺ.");
+  });
+  $("#copySalat").addEventListener("click", ()=>{
+    const t = fullSalat;
+    (navigator.clipboard?.writeText(t) || Promise.reject()).then(()=> toast("تم نسخ الصيغة. شاركي الأجر!")).catch(()=>{
+      const ta = document.createElement("textarea"); ta.value = t; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch {} document.body.removeChild(ta); toast("نُسخت الصيغة.");
+    });
+  });
+
+  // Notifications
+  function supportedNotifications(){ return "Notification" in window; }
+  function updateNotifyState(){
+    const el = $("#notifyState"); const on = !!state.enabled;
+    el.textContent = "الإشعارات: " + (on? "مفعّلة":"غير مفعّلة");
+  }
+  $("#toggleNotify").addEventListener("click", async ()=>{
+    if(!supportedNotifications()){ toast("متصفحك لا يدعم الإشعارات."); return; }
+    if(!state.enabled){
+      try{
+        const perm = await Notification.requestPermission();
+        if(perm !== "granted"){ toast("لم يتم منح الإذن بالإشعارات."); return; }
+        state.enabled = true; persist(); updateNotifyState(); scheduleAll(); toast("تم تفعيل الإشعارات الأسبوعية. ابقِ الصفحة مفتوحة.");
+      }catch{ toast("تعذّر تفعيل الإشعارات."); }
+    } else {
+      state.enabled = false; clearAllSchedules(); persist(); updateNotifyState(); toast("تم إيقاف الإشعارات.");
+    }
+  });
+  $("#saveTimes").addEventListener("click", ()=>{
+    state.timeKahf = $("#timeKahf").value || defaults.timeKahf;
+    state.timeSalat = $("#timeSalat").value || defaults.timeSalat;
+    persist(); clearAllSchedules(); if(state.enabled) scheduleAll(); toast("تم حفظ الإعدادات.");
+  });
+  $("#testNotify").addEventListener("click", ()=>{
+    if(!state.enabled){ toast("فعّلي الإشعارات أولًا."); return; }
+    showNotification("تجربة الإشعار", { body: "هذا إشعار تجريبي يعمل الآن ✅" });
+  });
+  function showNotification(title, opts){ try{ new Notification(title, opts); }catch{ toast(title + (opts?.body? " - " + opts.body : "")); } }
+
+  // Simple in-tab scheduler
+  let timers = [];
+  function clearAllSchedules(){ timers.forEach(id=> clearTimeout(id)); timers = []; }
+  function parseHM(hm){ const [h,m] = (hm||"00:00").split(":").map(x=>parseInt(x,10)||0); return {h,m}; }
+  function nextFridayAtHM(hm){ const {h,m} = parseHM(hm); return getNextFridayAt(h,m); }
+  function scheduleOnce(title, body, when){
+    const now = new Date(); const diff = when - now; if(diff <= 0){ return; }
+    const id = setTimeout(()=>{ showNotification(title, { body }); const n = new Date(when); n.setDate(n.getDate()+7); scheduleOnce(title, body, n); }, diff);
+    timers.push(id);
+  }
+  function scheduleAll(){
+    clearAllSchedules();
+    scheduleOnce("تذكير سورة الكهف", "فضيلة قراءة سورة الكهف يوم الجمعة 🌟", nextFridayAtHM(state.timeKahf || defaults.timeKahf));
+    scheduleOnce("تذكير بالصلاة على النبي ﷺ", "أكثر من الصلاة على النبي في يوم الجمعة 💖", nextFridayAtHM(state.timeSalat || defaults.timeSalat));
+  }
+
+  // Status chips + history
+  function isTodayFriday(){ return new Date().getDay() === 5; }
+  function ensureTodayEntry(){
+    const todayStr = new Date().toDateString();
+    let history = state.history || [];
+    let found = history.find(h=> new Date(h.date).toDateString() === todayStr);
+    if(!found){ found = { date: new Date().toISOString(), kahf: false, salatCount: 0 }; history.push(found); state.history = history; }
+    return found;
+  }
+  function updateStatuses(){
+    const todayStr = new Date().toDateString();
+    const today = (state.history||[]).find(h=> new Date(h.date).toDateString() === todayStr);
+    const kahfChip = $("#kahfStatus"); const salatChip = $("#salatStatus");
+
+    if(isTodayFriday() && today?.kahf){
+      kahfChip.textContent = "مُنجَز اليوم"; kahfChip.className = "text-xs px-3 py-1 rounded-full"; kahfChip.style.cssText = "background-color: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);";
+    } else if(isTodayFriday()){
+      kahfChip.textContent = "قيد الانتظار"; kahfChip.className = "text-xs px-3 py-1 rounded-full bg-ghost bd-ghost";
+    } else {
+      kahfChip.textContent = "ينتظر يوم الجمعة"; kahfChip.className = "text-xs px-3 py-1 rounded-full bg-ghost bd-ghost";
+    }
+
+    if(isTodayFriday() && (today?.salatCount||0) > 0){
+      salatChip.textContent = "مُنجَز اليوم"; salatChip.className = "text-xs px-3 py-1 rounded-full"; salatChip.style.cssText = "background-color: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);";
+    } else if(isTodayFriday()){
+      salatChip.textContent = "قيد الانتظار"; salatChip.className = "text-xs px-3 py-1 rounded-full bg-ghost bd-ghost";
+    } else {
+      salatChip.textContent = "ينتظر يوم الجمعة"; salatChip.className = "text-xs px-3 py-1 rounded-full bg-ghost bd-ghost";
+    }
+
+    renderHistory();
+  }
+
+  // Toast
+  const toastBox = document.createElement("div");
+  toastBox.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-50 space-y-2 w-[min(92vw,520px)]";
+  document.body.appendChild(toastBox);
+  function toast(msg, type="info"){
+    const colors = { info: "bg-[#1d1b19]/95 border-white/10 text-white", success: "bg-green-600/90 border-green-300/20 text-white", warn: "bg-amber-600/90 border-amber-300/20 text-white", danger: "bg-rose-600/90 border-rose-300/20 text-white" };
+    const div = document.createElement("div");
+    div.className = `rounded-2xl px-4 py-3 border ${colors[type]||colors.info} shadow-lg`; div.textContent = msg; toastBox.appendChild(div);
+    setTimeout(()=> { div.style.transition = "opacity .4s ease, transform .4s ease"; div.style.opacity = "0"; div.style.transform = "translateY(6px)"; setTimeout(()=> div.remove(), 420); }, 2600);
+  }
+
+  // Persist
+  function persist(){ store.set('fridayApp', state); }
+
+  // Daily rollover: reset salat counter when new day starts
+  function scheduleMidnightReset(){
+    const now = new Date(); const next = new Date(now); next.setHours(24,0,0,0);
+    const diff = next - now;
+    setTimeout(()=>{ state.count = 0; persist(); $("#count").textContent = 0; updateStatuses(); scheduleMidnightReset(); }, diff);
+  }
+
+  // Init
+  tickNow(); setInterval(tickNow, 1000);
+  tickCountdown(); setInterval(tickCountdown, 1000);
+  updateStatuses(); renderHistory(); scheduleMidnightReset();
+  if(state.enabled){ scheduleAll(); }
+</script>
+</body>
+</html>
